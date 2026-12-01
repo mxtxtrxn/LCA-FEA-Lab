@@ -6,7 +6,7 @@ Estado actual: **Fase 1 completa** (cinemática y leyes constitutivas de punto m
 
 ## Objetivo
 
-Implementar desde cero la cinemática, las leyes constitutivas, la cuadratura, el ensamblaje y el solucionador no lineal necesarios para simular el LCA bajo un escenario tipo Lachman o cajón anterior. La meta de largo plazo es sustituir corridas repetidas de FEA por un modelo sustituto pequeño entrenado solo con datos sintéticos, midiendo latencia en CPU sin hacer promesas de uso clínico real.
+Implementar desde cero la cinemática, las leyes constitutivas, la cuadratura, el ensamblaje y el solucionador no lineal necesarios para simular el LCA bajo un escenario tipo Lachman o cajón anterior. El objetivo es que cada resultado sea verificable: tangente comprobada por diferencias finitas, *patch test* y comparación contra soluciones analíticas o sintéticas, sin promesas de uso clínico real.
 
 ## Alcance previsto por fases
 
@@ -14,7 +14,7 @@ Implementar desde cero la cinemática, las leyes constitutivas, la cuadratura, e
 - **Fase 1 — punto material:** cinemática de Lagrange total (`F`, `C`, `J`, `I1`, `I4`) y leyes hiperelásticas HGO / Veronda-Westmann con refuerzo exponencial de fibras, con *split* volumétrico/isocórico totalmente desacoplado (ver «Formulación constitutiva» abajo) y verificación de la tangente por diferencias finitas.
 - **Fase 2 — elemento y solver:** funciones de forma isoparamétricas Hex8 (listo) y Tet4 (pendiente), cuadratura de Gauss (lista para Hex8), ensamblaje disperso, Newton-Raphson, condiciones de Dirichlet y Neumann, *patch test* y benchmarks de tracción uniaxial y corte simple — todo lo demás pendiente.
 - **Fase 3 — ligamento sintético:** malla procedural del LCA, campo sintético de fibras y escenario de desplazamiento tipo Lachman.
-- **Fase 4 — aceleración y sustituto:** paralelización del ensamblaje con OpenMP si el compilador lo soporta, y modelo POD/SVD + MLP pequeño sobre el banco sintético, con medida de latencia en CPU.
+- **Fase 4 — reporte y reproducibilidad:** salida CSV/JSON, visor web estático abierto en Chrome con historial de convergencia, curvas, malla y procedencia de cada dato, más las notas para el revisor.
 - **Cierre:** robustez, documentación, capturas y notas para el revisor.
 
 ## Arquitectura modular prevista
@@ -26,7 +26,6 @@ La implementación se hará módulo por módulo, sin generar todo el proyecto de
 - `src/elements.hpp` — funciones de forma, jacobianos y puntos de Gauss.
 - `src/assembler.hpp` — ensamblaje de `K_T` y `f_int`.
 - `src/solver.hpp` — Newton-Raphson incremental y condiciones de frontera.
-- `src/surrogate_ai.py` — reducción POD y modelo sustituto pequeño.
 - `tests/test_unit_cube.cpp` — validación física y convergencia.
 - `dashboard/` — visor web estático o servido con la librería estándar de Python.
 
@@ -54,8 +53,8 @@ Nota conocida: el paréntesis de Macaulay hace que `Psi_bar` sea C¹ pero no C²
 - Eigen 3.4.0 (MPL-2.0) y doctest 2.4.11 (MIT) ya están vendorizados bajo `external/`, para no depender de `apt-get` ni de internet.
 - Python 3 de la librería estándar para el servidor local del visor.
 - HTML, CSS y JavaScript plano en Chrome, sin CDN, frameworks ni base de datos.
-- NumPy y scikit-learn solo si ya están disponibles offline, para el modelo sustituto pequeño.
 - Quedan fuera de alcance FEBio, Abaqus, Ansys, FEniCS, GPU, CUDA, JAX, PyTorch, MeshGraphNet, PINN, Docker, ParaView y toolkits nativos de interfaz.
+- No se incluye aprendizaje automático ni modelos entrenados: el proyecto es mecánica computacional y verificación numérica de principio a fin.
 
 ## Datos, unidades y límites
 
