@@ -71,4 +71,4 @@ Este proyecto es independiente de los otros trabajos y necesita su **propia apro
 
 ## Licencia
 
-MIT. Ver `LICENSE`. Los componentes de terceros que se vendoricen conservarán sus propias licencias y se anotarán aquí y en `LICENSE` cuando se añadan.
+MIT. Ver `LICENSE`. Las dependencias vendorizadas conservan sus propias licencias y se detallan en `THIRD_PARTY_NOTICES.md`.

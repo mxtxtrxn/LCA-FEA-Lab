@@ -19,11 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
---- Third-party notices ---
-
-external/eigen/: Eigen 3.4.0, Mozilla Public License 2.0.
-See external/eigen/COPYING.MPL2 and external/eigen/COPYING.README.
-
-external/doctest/doctest.h: doctest 2.4.11, MIT License,
-Copyright (c) 2016-2023 Viktor Kirilov.
