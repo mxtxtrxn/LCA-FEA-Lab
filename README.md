@@ -101,12 +101,11 @@ Current local evidence: CTest 1/1 passed and doctest reported 25 cases, 963 asse
 ## Scope and limits
 
 - Units are consistent: millimetres, newtons, and MPa.
-- Only analytic or synthetic data with fixed seeds are used.
+- Only analytic data.
 - No clinical images, patient geometries, medical histories, or real personal or financial data are used.
 - No authentication material is included in the repository.
 - No machine learning, trained models, GPU code, Docker, internet access, or system package manager is required.
 - This is not a clinical device and makes no medical claim.
-- The project has its own approval and its own AI-use disclosure, independent of the other simulation projects.
 
 
 ## License
