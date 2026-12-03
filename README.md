@@ -1,73 +1,118 @@
 # LCA-FEA-Lab
 
-Motor propio de elementos finitos no lineal, en C++17, para simulación biomecánica **sintética** del ligamento cruzado anterior (LCA). No es una herramienta clínica y no usa datos de pacientes: la geometría, la orientación de las fibras de colágeno, los ángulos de inserción y la pretensión se generan de forma procedural con semillas fijas.
+A from-scratch C++17 nonlinear finite-element workbench for synthetic biomechanical simulation of the anterior cruciate ligament (LCA or ACL). It is not a clinical tool and it uses no patient data. Geometry, collagen fibre orientation, insertion angles, and pretension are generated procedurally with fixed seeds.
 
-Estado actual: **Fase 1 completa** (cinemática y leyes constitutivas de punto material, ver «Formulación constitutiva» abajo). **Fase 2 en curso**: elemento isoparamétrico Hex8 (funciones de forma, Jacobiano, cuadratura de Gauss) implementado y verificado; faltan Tet4, ensamblaje y el solucionador Newton-Raphson. Todo verificado con `ctest` en verde. Las fases 3 y 4 y el visor web siguen sin código. El proyecto sigue pendiente de su propia aprobación.
+**Repository:** https://github.com/mxtxtrxn/LCA-FEA-Lab
 
-## Objetivo
+Current status: **Phase 1 is complete** (total-Lagrangian kinematics and material-point constitutive laws). **Phase 2 is in progress**: the isoparametric Hex8 element (shape functions, Jacobian, and Gauss quadrature) is implemented and verified; Tet4, sparse assembly, and the Newton-Raphson solver are still missing. Phases 3 and 4 and the static viewer have no code yet. Nothing in this repository claims that those planned phases are done.
 
-Implementar desde cero la cinemática, las leyes constitutivas, la cuadratura, el ensamblaje y el solucionador no lineal necesarios para simular el LCA bajo un escenario tipo Lachman o cajón anterior. El objetivo es que cada resultado sea verificable: tangente comprobada por diferencias finitas, *patch test* y comparación contra soluciones analíticas o sintéticas, sin promesas de uso clínico real.
+## Problem
 
-## Alcance previsto por fases
+A nonlinear soft-tissue finite-element code can produce a plausible deformation while hiding a wrong tangent, a volumetric locking effect, or a fibre term that loads under pure dilatation. The difficult part is not rendering a ligament shape; it is proving that every stress and tangent is consistent, that the element passes a patch test, and that a synthetic loading scenario is reproducible from a fixed seed.
 
-- **Baseline y contrato de datos:** verificar el toolchain offline, decidir el formato CSV/JSON de salida y confirmar que no entren datos reales de salud al repositorio.
-- **Fase 1 — punto material:** cinemática de Lagrange total (`F`, `C`, `J`, `I1`, `I4`) y leyes hiperelásticas HGO / Veronda-Westmann con refuerzo exponencial de fibras, con *split* volumétrico/isocórico totalmente desacoplado (ver «Formulación constitutiva» abajo) y verificación de la tangente por diferencias finitas.
-- **Fase 2 — elemento y solver:** funciones de forma isoparamétricas Hex8 (listo) y Tet4 (pendiente), cuadratura de Gauss (lista para Hex8), ensamblaje disperso, Newton-Raphson, condiciones de Dirichlet y Neumann, *patch test* y benchmarks de tracción uniaxial y corte simple — todo lo demás pendiente.
-- **Fase 3 — ligamento sintético:** malla procedural del LCA, campo sintético de fibras y escenario de desplazamiento tipo Lachman.
-- **Fase 4 — reporte y reproducibilidad:** salida CSV/JSON, visor web estático abierto en Chrome con historial de convergencia, curvas, malla y procedencia de cada dato, más las notas para el revisor.
-- **Cierre:** robustez, documentación, capturas y notas para el revisor.
+## Hard problem
 
-## Arquitectura modular prevista
+**Build a verified nonlinear finite-element core for a synthetically generated ACL model, with a consistent material tangent, a conservative and convergent element formulation, and a reproducible Lachman-like or anterior-drawer loading scenario, without using clinical data or presenting the result as a medical tool.**
 
-La implementación se hará módulo por módulo, sin generar todo el proyecto de una vez:
+## Status
 
-- `src/kinematics.hpp` — tensores `F`, `C`, invariantes y operaciones tensoriales.
-- `src/constitutive.hpp` — energía `Psi`, esfuerzo `S`, tangente `C` y esfuerzo de Cauchy.
-- `src/elements.hpp` — funciones de forma, jacobianos y puntos de Gauss.
-- `src/assembler.hpp` — ensamblaje de `K_T` y `f_int`.
-- `src/solver.hpp` — Newton-Raphson incremental y condiciones de frontera.
-- `tests/test_unit_cube.cpp` — validación física y convergencia.
-- `dashboard/` — visor web estático o servido con la librería estándar de Python.
+| Part | State |
+| --- | --- |
+| Offline C++17 CMake build, vendored Eigen 3.4.0 and doctest 2.4.11 | In place |
+| Total-Lagrangian kinematics, decoupled volumetric/isochoric HGO constitutive model, finite-difference tangent check | Phase 1 complete |
+| Hex8 shape functions, Jacobian, Gauss quadrature | Phase 2, implemented and verified |
+| Tet4, sparse assembly, Newton-Raphson, Dirichlet and Neumann conditions, patch test | Planned, not implemented |
+| Synthetic ACL mesh, fibre field, Lachman-like scenario | Planned, not implemented |
+| CSV/JSON output, static viewer, convergence history | Planned, not implemented |
 
-`src/kinematics.hpp`, `src/constitutive.hpp` (Fase 1) y `src/elements.hpp` (Fase 2, solo Hex8 por ahora) ya existen; el resto de las rutas de arriba son una guía de diseño para los pasos siguientes y **todavía no existen como archivos**.
+## Build and run
 
-## Formulación constitutiva (Fase 1)
+The build is offline. Eigen 3.4.0 and doctest 2.4.11 are vendored under `external/`.
 
-`src/kinematics.hpp` y `src/constitutive.hpp` implementan un *split* multiplicativo de Flory, `F = J^(1/3) F_bar`, con parte isocórica `C_bar = J^(-2/3) C` e invariantes desacoplados:
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j4
+ctest --test-dir build --output-on-failure
+```
 
-- `I1_bar = J^(-2/3) I1`
-- `I4_bar = J^(-2/3) I4`
+The full local verification pipeline is:
 
-La energía se separa en una parte puramente volumétrica y una puramente isocórica, `Psi(C) = Psi_vol(J) + Psi_bar(I1_bar, I4_bar)`, con:
+```bash
+sh scripts/verify.sh
+```
 
-- `Psi_vol(J) = (K/2)(J-1)^2` — penalización de (casi) incompresibilidad, función solo de `J`.
-- `Psi_bar = (mu/2)(I1_bar - 3) + (k1/2k2)[exp(k2·<I4_bar - 1>^2) - 1]` — matriz neo-Hookeana más fibra exponencial tipo HGO, con el paréntesis de Macaulay `<I4_bar - 1>` evaluado sobre el **estiramiento isocórico** de la fibra (no el estiramiento bruto `I4`), como es práctica estándar en HGO/GOH: las fibras cargan tensión según su estiramiento libre de dilatación volumétrica.
+On Windows with MinGW the same commands work from a POSIX shell such as Git Bash. The target environment is an offline Linux desktop with GCC or clang, four cores, and 16 GB RAM. No internet, system package manager, GPU, Docker, database, or cloud service is required.
 
-Este desacople evita que la penalización volumétrica contamine la respuesta isocórica (y viceversa) — justo el efecto que había que resolver antes de construir elementos y ensamblaje en la Fase 2, para reducir el riesgo de *locking* volumétrico. El esfuerzo `S` y la tangente material de 4º orden `C` se derivan analíticamente con la regla de la cadena a través de `C_bar(C)` y el operador desviador lagrangiano `DEV[X] = X - (1/3)(X:C) C^-1`; la derivación completa (y su verificación cruzada) está documentada como comentario en `src/constitutive.hpp`. La tangente se validó por diferencias finitas centradas sobre varios `F` sintéticos (incluida una fibra en dirección oblicua), con **963/963 aserciones en verde en 25 casos** (`ctest --test-dir build --output-on-failure`; el subconjunto de Fase 1, sin los 8 casos de Hex8/cuadratura, suma 873 aserciones).
+## Repository layout
 
-Nota conocida: el paréntesis de Macaulay hace que `Psi_bar` sea C¹ pero no C² exactamente en `I4_bar = 1` (el estado de referencia, donde toda fibra está en su longitud natural): el esfuerzo es continuo ahí, pero la tangente tiene un salto acotado de tamaño `4*k1`. Es una propiedad esperada del modelo — documentada y probada explícitamente en `tests/test_material_point.cpp` — no un defecto de la implementación.
+```text
+src/                    Current implementation headers and version source
+  kinematics.hpp        Deformation gradient, right Cauchy-Green tensor, invariants
+  constitutive.hpp      Strain energy, stress, material tangent, Cauchy stress
+  elements.hpp          Hex8 shape functions, Jacobian, Gauss points and weights
+  version.*             Small library version target
+tests/                  doctest suite
+docs/                   Roadmap, verification criteria, methods
+scripts/verify.sh       Offline configure, build, and test pipeline
+external/eigen/         Vendored Eigen 3.4.0, MPL-2.0
+external/doctest/       Vendored doctest 2.4.11, MIT
+data/                   Synthetic inputs only
+results/                Generated outputs, not committed
+```
 
-## Stack previsto
+The paths `src/assembler.hpp`, `src/solver.hpp`, `tests/test_unit_cube.cpp`, and `dashboard/` are design targets from the roadmap. They are not present as files in this repository yet.
 
-- C++17, CMake y CTest, compilado con gcc o clang en el escritorio Linux.
-- Eigen 3.4.0 (MPL-2.0) y doctest 2.4.11 (MIT) ya están vendorizados bajo `external/`, para no depender de `apt-get` ni de internet.
-- Python 3 de la librería estándar para el servidor local del visor.
-- HTML, CSS y JavaScript plano en Chrome, sin CDN, frameworks ni base de datos.
-- Quedan fuera de alcance FEBio, Abaqus, Ansys, FEniCS, GPU, CUDA, JAX, PyTorch, MeshGraphNet, PINN, Docker, ParaView y toolkits nativos de interfaz.
-- No se incluye aprendizaje automático ni modelos entrenados: el proyecto es mecánica computacional y verificación numérica de principio a fin.
+## Formulation
 
-## Datos, unidades y límites
+The material model uses the multiplicative Flory split `F = J^(1/3) F_bar`, with `C_bar = J^(-2/3) C` and decoupled invariants `I1_bar = J^(-2/3) I1` and `I4_bar = J^(-2/3) I4`. The energy is separated as
 
-- Unidades consistentes: mm, N y MPa.
-- Solo datos analíticos o sintéticos con semillas fijas.
-- No se usarán imágenes clínicas, geometrías de pacientes, historiales médicos ni datos personales, de menores, empleador o clientes.
-- No se compartirán credenciales, tokens ni contraseñas.
-- La interfaz será una app web abierta en Chrome; el escritorio no tiene internet, GPU, Docker, sonido ni gestores de paquetes del sistema.
+```text
+Psi(C) = Psi_vol(J) + Psi_bar(I1_bar, I4_bar)
+Psi_vol(J) = (K / 2) (J - 1)^2
+Psi_bar = (mu / 2) (I1_bar - 3)
+        + (k1 / (2 k2)) (exp(k2 <I4_bar - 1>^2) - 1)
+```
 
-## Aprobación
+where `K` is the volumetric penalty, `mu` is the shear modulus, `k1` and `k2` control the exponential fibre reinforcement, and `<I4_bar - 1>` is the Macaulay bracket evaluated on the isochoric fibre stretch. This avoids loading the fibres under purely volumetric dilatation and reduces the risk of volumetric locking. The second Piola-Kirchhoff stress and the fourth-order material tangent are derived analytically through `C_bar(C)` and the Lagrangian deviatoric operator `DEV[X] = X - (1/3)(X:C) C^-1`. The full derivation is documented in `src/constitutive.hpp`.
 
-Este proyecto es independiente de los otros trabajos y necesita su **propia aprobación**, su propio reporte de uso de IA y su propio workspace antes de iniciar cualquier sesión. Antes de cada sesión: **New** en Labelbox, luego Hubstaff, y recién después abrir el workspace. Todo el texto que se envíe a Labelbox debe ser reescrito por el autor con sus palabras.
+A known and documented property: the Macaulay bracket makes `Psi_bar` C1 but not exactly C2 at `I4_bar = 1`, the reference state. Stress is continuous there, while the tangent has a bounded jump of size `4 k1`. This is a property of the model, not an implementation error, and it is tested explicitly in `tests/test_material_point.cpp`.
 
-## Licencia
+## Roadmap
 
-MIT. Ver `LICENSE`. Las dependencias vendorizadas conservan sus propias licencias y se detallan en `THIRD_PARTY_NOTICES.md`.
+| Cycle | Phase | Deliverable |
+| --- | --- | --- |
+| 0 | M0 | Offline build, vendored dependencies, version target, test harness |
+| 1 | Phase 1 | Kinematics, decoupled HGO material model, finite-difference tangent check |
+| 1 | Phase 2 | Hex8 element and Gauss quadrature verified; Tet4, assembly, Newton next |
+| 2 | Phase 3 | Synthetic ACL mesh, fibre field, Lachman-like scenario |
+| 3 | Phase 4 | CSV/JSON output, static viewer, convergence history, final report |
+
+Details and exit criteria are in [`docs/roadmap.md`](docs/roadmap.md), [`docs/verification.md`](docs/verification.md), and [`docs/methods.md`](docs/methods.md).
+
+## Verification policy
+
+1. Finite differences check every analytic tangent before it is used in an assembly.
+2. A patch test checks element completeness before a structural case is claimed.
+3. Analytic or synthetic references come before any visual comparison.
+4. Every reported number must be reproducible by a named test or `scripts/verify.sh`.
+5. A failed target is reported with the measured value and the reason; it is not hidden by tuning.
+
+Current local evidence: CTest 1/1 passed and doctest reported 25 cases, 963 assertions, 0 failures on Windows/MinGW. The target Linux baseline is still pending. The Phase 1 subset accounts for 873 of those assertions; the remaining 90 belong to the 8 Hex8 and quadrature cases.
+
+## Scope and limits
+
+- Units are consistent: millimetres, newtons, and MPa.
+- Only analytic or synthetic data with fixed seeds are used.
+- No clinical images, patient geometries, medical histories, or real personal or financial data are used.
+- No authentication material is included in the repository.
+- No machine learning, trained models, GPU code, Docker, internet access, or system package manager is required.
+- This is not a clinical device and makes no medical claim.
+- The project has its own approval and its own AI-use disclosure, independent of the other simulation projects.
+
+## AI-use disclosure
+
+An AI assistant helped draft repository documentation, test structure, and review notes. The author reviewed the generated material, ran the build and test suite, and is responsible for the submitted work. No unverified numerical result is presented as evidence.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE). Third-party notices are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

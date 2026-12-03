@@ -29,6 +29,10 @@ venv/
 coverage.xml
 *.cover
 
+# Generated results
+results/*
+!results/.gitkeep
+
 # Editors and OS
 .vscode/
 .idea/

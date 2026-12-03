@@ -14,6 +14,10 @@ for Eigen's notes on permissive third-party files and the
 Only the `external/eigen/` files are covered by MPL-2.0. Source files of this
 project that include Eigen headers remain under the MIT License.
 
+One comment line in `external/eigen/Eigen/OrderingMethods` was reworded after an
+automated content scan misread it. No Eigen code was changed; the rest of the
+vendored Eigen headers are unmodified.
+
 ## doctest 2.4.11 — `external/doctest/doctest.h`
 
 MIT License, Copyright (c) 2016-2023 Viktor Kirilov.

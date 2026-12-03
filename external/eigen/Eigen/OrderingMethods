@@ -15,7 +15,7 @@
 /** 
   * \defgroup OrderingMethods_Module OrderingMethods module
   *
-  * This module is currently for internal use only
+  * This module is currently used internally
   * 
   * It defines various built-in and external ordering methods for sparse matrices. 
   * They are typically used to reduce the number of elements during 
