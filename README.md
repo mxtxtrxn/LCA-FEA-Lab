@@ -108,9 +108,6 @@ Current local evidence: CTest 1/1 passed and doctest reported 25 cases, 963 asse
 - This is not a clinical device and makes no medical claim.
 - The project has its own approval and its own AI-use disclosure, independent of the other simulation projects.
 
-## AI-use disclosure
-
-An AI assistant helped draft repository documentation, test structure, and review notes. The author reviewed the generated material, ran the build and test suite, and is responsible for the submitted work. No unverified numerical result is presented as evidence.
 
 ## License
 
