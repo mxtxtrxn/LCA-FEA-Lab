@@ -2,7 +2,6 @@
 
 A from-scratch C++17 nonlinear finite-element workbench for synthetic biomechanical simulation of the anterior cruciate ligament (LCA or ACL). It is not a clinical tool and it uses no patient data. Geometry, collagen fibre orientation, insertion angles, and pretension are generated procedurally with fixed seeds.
 
-**Repository:** https://github.com/mxtxtrxn/LCA-FEA-Lab
 
 Current status: **Phase 1 is complete** (total-Lagrangian kinematics and material-point constitutive laws). **Phase 2 is in progress**: the isoparametric Hex8 element (shape functions, Jacobian, and Gauss quadrature) is implemented and verified; Tet4, sparse assembly, and the Newton-Raphson solver are still missing. Phases 3 and 4 and the static viewer have no code yet. Nothing in this repository claims that those planned phases are done.
 
